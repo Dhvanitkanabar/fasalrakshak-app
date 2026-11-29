@@ -14,7 +14,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 export const OrderSuccessScreen = ({ route, navigation }) => {
   const { t } = useLanguage();
-  const { order } = route.params || {};
+  const { order } = route?.params || {};
 
   const orderId = order?.orderId || `FR-AGRI-${Math.floor(100000 + Math.random() * 900000)}`;
   const customerName = order?.customer?.fullName || 'Farmer Friend';

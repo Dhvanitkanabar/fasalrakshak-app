@@ -1,6 +1,5 @@
 import React from 'react';
 import HistoryScreen from '../../../src/screens/history/HistoryScreen';
+import withRouteBridge from '../../../src/navigation/RouteBridge';
 
-export default function HistoryPage(props) {
-  return <HistoryScreen {...props} />;
-}
+export default withRouteBridge(HistoryScreen, 'History');

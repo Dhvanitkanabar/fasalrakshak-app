@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/store/CartScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function CartRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'Cart');

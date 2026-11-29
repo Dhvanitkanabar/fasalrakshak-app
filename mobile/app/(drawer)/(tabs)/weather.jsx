@@ -1,6 +1,5 @@
 import React from 'react';
 import WeatherScreen from '../../../src/screens/weather/WeatherScreen';
+import withRouteBridge from '../../../src/navigation/RouteBridge';
 
-export default function WeatherPage(props) {
-  return <WeatherScreen {...props} />;
-}
+export default withRouteBridge(WeatherScreen, 'Weather');

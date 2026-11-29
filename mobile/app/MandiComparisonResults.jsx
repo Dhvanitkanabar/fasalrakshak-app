@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/market/MandiComparisonResultsScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function MandiComparisonResultsRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'MandiComparisonResults');

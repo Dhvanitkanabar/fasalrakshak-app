@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/market/MarketDashboardScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function MarketDashboardRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'MarketDashboard');

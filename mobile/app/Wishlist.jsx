@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/store/WishlistScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function WishlistRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'Wishlist');

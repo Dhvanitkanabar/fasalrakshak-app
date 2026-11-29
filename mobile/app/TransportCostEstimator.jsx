@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/storage/TransportCostEstimatorScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function TransportCostEstimatorRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'TransportCostEstimator');

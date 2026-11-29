@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/storage/StorageHistoryScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function StorageHistoryRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'StorageHistory');

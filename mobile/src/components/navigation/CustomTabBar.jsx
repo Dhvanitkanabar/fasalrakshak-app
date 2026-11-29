@@ -9,49 +9,46 @@ import {
   PanResponder,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SHADOWS, BORDER_RADIUS } from '../../constants/theme';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export const CustomTabBar = ({ state, descriptors, navigation }) => {
+export const CustomTabBar = (props) => {
+  const { state, descriptors, navigation } = props || {};
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
+  const router = useRouter();
 
-  const currentRoute = state.routes[state.index];
-  const currentDescriptor = descriptors[currentRoute?.key];
-
-  if (
-    currentRoute?.name === 'Scan' ||
-    currentRoute?.name === 'Scanner' ||
-    currentRoute?.name === 'ScannerModal' ||
-    currentDescriptor?.options?.tabBarStyle?.display === 'none'
-  ) {
-    return null;
-  }
-
+  // All state and refs declared unconditionally at the top
   const [dockWidth, setDockWidth] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const dockRef = useRef(null);
   const dockLeftRef = useRef(14);
-
-  const numTabs = state.routes.length;
-  const tabWidth = dockWidth > 0 ? (dockWidth - 16) / numTabs : 64; 
-
   const slideIndicatorX = useRef(new Animated.Value(0)).current;
   const isDraggingRef = useRef(false);
-
   const scanScaleAnim = useRef(new Animated.Value(1)).current;
 
+  // Safe route derivations
+  const routes = state && Array.isArray(state.routes) ? state.routes : [];
+  const currentIndex = typeof state?.index === 'number' ? state.index : 0;
+  const numTabs = routes.length > 0 ? routes.length : 5;
+  const tabWidth = dockWidth > 0 ? (dockWidth - 16) / numTabs : 64;
+
+  const currentRoute = routes[currentIndex] || null;
+  const currentDescriptor = descriptors && currentRoute ? descriptors[currentRoute.key] : null;
+
+  // Animate sliding capsule when tab index changes
   useEffect(() => {
     if (tabWidth > 0 && !isDraggingRef.current) {
       Animated.spring(slideIndicatorX, {
-        toValue: state.index * tabWidth,
+        toValue: currentIndex * tabWidth,
         friction: 7,
         tension: 55,
         useNativeDriver: true,
       }).start();
     }
-  }, [state.index, tabWidth, slideIndicatorX]);
+  }, [currentIndex, tabWidth, slideIndicatorX]);
 
   const onScanPressIn = () => {
     Animated.spring(scanScaleAnim, {
@@ -111,7 +108,7 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
         };
       default:
         return {
-          label: routeName,
+          label: routeName || 'Tab',
           iconActive: 'ellipse',
           iconInactive: 'ellipse-outline',
         };
@@ -120,15 +117,15 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
 
   const bottomOffset = Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8);
 
+  // PanResponder for smooth sliding gestures across dock
   const panResponder = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (evt, gestureState) => {
-          
           return Math.abs(gestureState.dx) > 8 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy);
         },
-        onPanResponderGrant: (evt) => {
+        onPanResponderGrant: () => {
           isDraggingRef.current = true;
           if (dockRef.current) {
             dockRef.current.measure((x, y, width, height, pageX) => {
@@ -142,7 +139,7 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
           const clampedX = Math.min(Math.max(touchX - tabWidth / 2, 0), (numTabs - 1) * tabWidth);
           slideIndicatorX.setValue(clampedX);
 
-          const hovered = Math.min(Math.max(Math.floor((touchX) / tabWidth), 0), numTabs - 1);
+          const hovered = Math.min(Math.max(Math.floor(touchX / tabWidth), 0), numTabs - 1);
           setHoveredIndex(hovered);
         },
         onPanResponderRelease: (evt, gestureState) => {
@@ -151,7 +148,7 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
 
           if (tabWidth <= 0) return;
           const touchX = gestureState.moveX - dockLeftRef.current;
-          const targetIndex = Math.min(Math.max(Math.floor((touchX) / tabWidth), 0), numTabs - 1);
+          const targetIndex = Math.min(Math.max(Math.floor(touchX / tabWidth), 0), numTabs - 1);
 
           Animated.spring(slideIndicatorX, {
             toValue: targetIndex * tabWidth,
@@ -160,10 +157,27 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
             useNativeDriver: true,
           }).start();
 
-          if (targetIndex !== state.index) {
-            const targetRoute = state.routes[targetIndex];
-            if (targetRoute) {
+          if (targetIndex !== currentIndex && routes[targetIndex]) {
+            const targetRoute = routes[targetIndex];
+            if (navigation && typeof navigation.navigate === 'function') {
               navigation.navigate(targetRoute.name);
+            } else if (router) {
+              const tabRouteMap = {
+                index: '/(drawer)/(tabs)',
+                Home: '/(drawer)/(tabs)',
+                home: '/(drawer)/(tabs)',
+                weather: '/(drawer)/(tabs)/weather',
+                Weather: '/(drawer)/(tabs)/weather',
+                scan: '/(drawer)/(tabs)/scan',
+                Scan: '/(drawer)/(tabs)/scan',
+                Scanner: '/(drawer)/(tabs)/scan',
+                history: '/(drawer)/(tabs)/history',
+                History: '/(drawer)/(tabs)/history',
+                profile: '/(drawer)/(tabs)/profile',
+                Profile: '/(drawer)/(tabs)/profile',
+              };
+              const target = tabRouteMap[targetRoute.name] || `/(drawer)/(tabs)/${targetRoute.name}`;
+              router.navigate(target);
             }
           }
         },
@@ -171,15 +185,29 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
           isDraggingRef.current = false;
           setHoveredIndex(null);
           Animated.spring(slideIndicatorX, {
-            toValue: state.index * tabWidth,
+            toValue: currentIndex * tabWidth,
             friction: 7,
             tension: 55,
             useNativeDriver: true,
           }).start();
         },
       }),
-    [tabWidth, numTabs, state.routes, state.index, navigation, slideIndicatorX]
+    [tabWidth, numTabs, routes, currentIndex, navigation, router, slideIndicatorX]
   );
+
+  // Safe visibility check AFTER all hooks have executed
+  const isHidden =
+    !state ||
+    routes.length === 0 ||
+    currentRoute?.name === 'Scan' ||
+    currentRoute?.name === 'Scanner' ||
+    currentRoute?.name === 'ScannerModal' ||
+    currentRoute?.name?.toLowerCase() === 'scan' ||
+    currentDescriptor?.options?.tabBarStyle?.display === 'none';
+
+  if (isHidden) {
+    return null;
+  }
 
   return (
     <View style={[styles.tabBarContainer, { bottom: bottomOffset }]} pointerEvents="box-none">
@@ -189,7 +217,6 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
         onLayout={(e) => setDockWidth(e.nativeEvent.layout.width)}
         {...panResponder.panHandlers}
       >
-        
         {tabWidth > 0 && (
           <Animated.View
             style={[
@@ -207,29 +234,60 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
           </Animated.View>
         )}
 
-        {state.routes.map((route, index) => {
-          const isFocused = state.index === index;
+        {routes.map((route, index) => {
+          const isFocused = currentIndex === index;
           const isHovered = hoveredIndex === index;
           const tab = getTabInfo(route.name);
           const isCentralScan = route.name === 'Scan' || route.name === 'Scanner' || route.name === 'scan';
 
           const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
+            let defaultPrevented = false;
+            if (navigation && typeof navigation.emit === 'function') {
+              try {
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                defaultPrevented = event?.defaultPrevented;
+              } catch (e) {
+                defaultPrevented = false;
+              }
+            }
 
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+            if (!isFocused && !defaultPrevented) {
+              if (navigation && typeof navigation.navigate === 'function') {
+                navigation.navigate(route.name);
+              } else if (router) {
+                const tabRouteMap = {
+                  index: '/(drawer)/(tabs)',
+                  Home: '/(drawer)/(tabs)',
+                  home: '/(drawer)/(tabs)',
+                  weather: '/(drawer)/(tabs)/weather',
+                  Weather: '/(drawer)/(tabs)/weather',
+                  scan: '/(drawer)/(tabs)/scan',
+                  Scan: '/(drawer)/(tabs)/scan',
+                  Scanner: '/(drawer)/(tabs)/scan',
+                  history: '/(drawer)/(tabs)/history',
+                  History: '/(drawer)/(tabs)/history',
+                  profile: '/(drawer)/(tabs)/profile',
+                  Profile: '/(drawer)/(tabs)/profile',
+                };
+                const target = tabRouteMap[route.name] || `/(drawer)/(tabs)/${route.name}`;
+                router.navigate(target);
+              }
             }
           };
 
           const onLongPress = () => {
-            navigation.emit({
-              type: 'tabLongPress',
-              target: route.key,
-            });
+            if (navigation && typeof navigation.emit === 'function') {
+              try {
+                navigation.emit({
+                  type: 'tabLongPress',
+                  target: route.key,
+                });
+              } catch (e) {}
+            }
           };
 
           if (isCentralScan) {
@@ -378,12 +436,11 @@ const styles = StyleSheet.create({
     color: '#15803D',
     fontWeight: '800',
   },
-
   centerSlot: {
     flex: 1.1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -16, 
+    marginTop: -16,
   },
   scanOrbButton: {
     width: 48,

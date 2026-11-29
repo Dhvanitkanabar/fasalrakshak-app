@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/market/NearbyMandiComparisonScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function NearbyMandiComparisonRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'NearbyMandiComparison');

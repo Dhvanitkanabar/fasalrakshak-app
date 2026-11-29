@@ -24,7 +24,7 @@ import ProductCard from '../../components/store/ProductCard';
 import DemoNoticeBadge from '../../components/store/DemoNoticeBadge';
 
 export const ProductDetailScreen = ({ route, navigation }) => {
-  const { productId } = route.params || {};
+  const { productId } = route?.params || {};
   const { t } = useLanguage();
   const {
     addToCart,

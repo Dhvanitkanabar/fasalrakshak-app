@@ -397,6 +397,7 @@ const styles = StyleSheet.create({
   },
   gridTile: {
     width: '48%',
+    minHeight: 148,
     backgroundColor: '#FFFFFF',
     borderRadius: BORDER_RADIUS.md,
     padding: 16,

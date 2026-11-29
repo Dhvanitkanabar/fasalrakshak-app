@@ -12,7 +12,8 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import Card from '../../components/common/Card';
@@ -22,7 +23,16 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { getDistricts, getTalukasForDistrict } from '../../data/gujaratLocations';
 
-export const ProfileScreen = ({ navigation }) => {
+export const ProfileScreen = ({ navigation: propNavigation }) => {
+  const router = useRouter();
+  const navigation = propNavigation || {
+    navigate: (route, params) => {
+      const target = '/' + route.replace(/^\//, '');
+      if (params) router.push({ pathname: target, params });
+      else router.push(target);
+    },
+  };
+  const insets = useSafeAreaInsets();
   const {
     user,
     logout,
@@ -907,7 +917,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.sm,
-    paddingBottom: 130, 
+    paddingBottom: 140, 
   },
   profileHeaderCard: {
     alignItems: 'center',

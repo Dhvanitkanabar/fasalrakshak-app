@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import Card from '../../components/common/Card';
@@ -29,17 +29,11 @@ const MARKET_CROPS_IMG = require('../../../assets/images/market_crops.jpg');
 const SEASONAL_FARM_IMG = require('../../../assets/images/seasonal_farm_guide.jpg');
 const SOIL_HEALTH_IMG = require('../../../assets/images/soil_health.jpg');
 
-const { height: screenHeight } = Dimensions.get('window');
-const HERO_BANNER_HEIGHT = Math.min(Math.max(Math.round(screenHeight * 0.36), 230), 270);
+const HERO_BANNER_HEIGHT = 225;
 
 export const HomeScreen = ({ navigation: propNavigation }) => {
-  let hookNavigation = null;
-  try {
-    hookNavigation = useNavigation();
-  } catch (e) {
-    hookNavigation = null;
-  }
-  const navigation = propNavigation || hookNavigation;
+  const router = useRouter();
+  const navigation = propNavigation;
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { t, language } = useLanguage();
@@ -117,19 +111,25 @@ export const HomeScreen = ({ navigation: propNavigation }) => {
   const isSprayFavorable = !isRainLikely && !isWindy;
 
   const handleNav = (routeName, params) => {
-    if (!navigation) return;
+    if (!routeName) return;
     try {
-      const tabMap = {
-        Scan: 'scan',
-        Weather: 'weather',
-        History: 'history',
-        Profile: 'profile',
-        Home: 'index',
-      };
-      if (tabMap[routeName]) {
-        navigation.navigate('(drawer)/(tabs)', { screen: tabMap[routeName] });
-      } else {
+      if (navigation && typeof navigation.navigate === 'function') {
         navigation.navigate(routeName, params);
+      } else if (router) {
+        const tabMap = {
+          Scan: '/(drawer)/(tabs)/scan',
+          Weather: '/(drawer)/(tabs)/weather',
+          History: '/(drawer)/(tabs)/history',
+          Profile: '/(drawer)/(tabs)/profile',
+          Home: '/(drawer)/(tabs)',
+        };
+        if (tabMap[routeName]) {
+          router.navigate(tabMap[routeName]);
+        } else {
+          const target = '/' + routeName.replace(/^\//, '');
+          if (params) router.push({ pathname: target, params });
+          else router.push(target);
+        }
       }
     } catch (e) {
       console.warn('Navigation error in HomeScreen:', e);
@@ -481,23 +481,27 @@ export const HomeScreen = ({ navigation: propNavigation }) => {
             onPress={() => handleNav('MarketDashboard')}
             activeOpacity={0.8}
           >
-            
-            <View style={styles.mandiImageBannerWrapper}>
-              <Image
-                source={MARKET_CROPS_IMG}
-                style={styles.mandiImageBanner}
-                resizeMode="cover"
-              />
-              <View style={styles.mandiImageOverlay}>
-                <View style={styles.mandiImageHeaderRow}>
-                  <View style={styles.mandiTag}>
-                    <Ionicons name="trending-up" size={13} color="#FFFFFF" style={{ marginRight: 4 }} />
-                    <Text style={styles.mandiTagText}>{t('mandiBhavTitle')}</Text>
-                  </View>
-                  <View style={styles.agmarknetPill}>
-                    <Text style={styles.agmarknetPillText}>Agmarknet Live</Text>
-                  </View>
+            <View style={styles.mandiCardHeader}>
+              <View style={styles.mandiHeaderLeft}>
+                <View style={styles.mandiIconCircle}>
+                  <Ionicons name="trending-up" size={18} color="#15803D" />
                 </View>
+                <View style={styles.mandiTitleCol}>
+                  <Text style={styles.mandiMainTitle} numberOfLines={1}>
+                    {t('mandiBhavTitle')}
+                  </Text>
+                  <Text style={styles.mandiSubTitle} numberOfLines={1}>
+                    {language === 'gu'
+                      ? 'ગુજરાત APMC જીવંત બજાર ભાવો'
+                      : language === 'hi'
+                      ? 'गुजरात APMC लाइव मंडी भाव'
+                      : 'Gujarat APMC Live Rates'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.agmarknetPill}>
+                <View style={styles.liveGreenPillDot} />
+                <Text style={styles.agmarknetPillText}>Agmarknet Live</Text>
               </View>
             </View>
 
@@ -773,8 +777,9 @@ const styles = StyleSheet.create({
   },
   heroBackground: {
     width: '100%',
-    minHeight: HERO_BANNER_HEIGHT,
+    height: HERO_BANNER_HEIGHT,
     position: 'relative',
+    overflow: 'hidden',
   },
   heroImageStyle: {
     borderRadius: 18,
@@ -782,17 +787,16 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   heroDarkOverlay: {
-    backgroundColor: 'rgba(6, 26, 14, 0.76)',
-    padding: 16,
-    width: '100%',
-    minHeight: HERO_BANNER_HEIGHT,
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6, 26, 14, 0.78)',
+    padding: 14,
     justifyContent: 'space-between',
   },
   heroTopBadgesRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 6,
     width: '100%',
   },
   heroBadgePill: {
@@ -832,35 +836,35 @@ const styles = StyleSheet.create({
     color: '#4ADE80',
   },
   heroMainTitle: {
-    fontSize: 18,
+    fontSize: 16.5,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.1,
-    marginTop: 4,
-    marginBottom: 6,
+    marginTop: 2,
+    marginBottom: 3,
   },
   heroDescription: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     color: '#E2E8F0',
-    lineHeight: 18,
-    marginBottom: 16,
+    lineHeight: 16,
+    marginBottom: 10,
   },
   heroScanButton: {
     backgroundColor: '#16A34A',
     borderRadius: 12,
-    height: 48,
+    height: 42,
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#4ADE80',
-    marginBottom: 14,
+    marginBottom: 8,
     ...SHADOWS.button,
   },
   heroScanButtonText: {
     color: '#FFFFFF',
-    fontSize: 14.5,
+    fontSize: 13.5,
     fontWeight: '800',
     letterSpacing: 0.2,
   },
@@ -868,7 +872,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingTop: 12,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.18)',
     width: '100%',
@@ -1124,49 +1128,62 @@ const styles = StyleSheet.create({
     width: '100%',
     ...SHADOWS.subtle,
   },
-  mandiImageBannerWrapper: {
-    height: 85,
-    width: '100%',
-    position: 'relative',
-  },
-  mandiImageBanner: {
-    width: '100%',
-    height: '100%',
-  },
-  mandiImageOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(5, 46, 22, 0.65)',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-  },
-  mandiImageHeaderRow: {
+  mandiCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    backgroundColor: '#F0FDF4',
+    borderBottomWidth: 1,
+    borderBottomColor: '#DCFCE7',
   },
-  mandiTag: {
+  mandiHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
     minWidth: 0,
-    marginRight: 8,
+    marginRight: 10,
   },
-  mandiTagText: {
+  mandiIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#DCFCE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  mandiTitleCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  mandiMainTitle: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: '#FFFFFF',
-    flexShrink: 1,
+    color: '#14532D',
+  },
+  mandiSubTitle: {
+    fontSize: 11,
+    color: '#15803D',
+    marginTop: 1,
   },
   agmarknetPill: {
-    backgroundColor: '#22C55E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#DCFCE7',
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#86EFAC',
+    gap: 5,
   },
   agmarknetPillText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#15803D',
   },
   mandiPricesWrapper: {
     padding: 16,
@@ -1239,11 +1256,14 @@ const styles = StyleSheet.create({
     ...SHADOWS.subtle,
   },
   guideImageWrapper: {
-    height: 115,
+    height: 120,
     width: '100%',
     position: 'relative',
+    backgroundColor: '#0F172A',
+    overflow: 'hidden',
   },
   guideImage: {
+    ...StyleSheet.absoluteFillObject,
     width: '100%',
     height: '100%',
   },
@@ -1251,10 +1271,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     left: 10,
-    backgroundColor: 'rgba(15, 23, 42, 0.78)',
+    backgroundColor: 'rgba(15, 23, 42, 0.82)',
     paddingHorizontal: 9,
-    paddingVertical: 3.5,
+    paddingVertical: 4,
     borderRadius: 6,
+    zIndex: 2,
   },
   guideBadgeText: {
     fontSize: 11,

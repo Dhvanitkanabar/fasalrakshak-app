@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/communication/VoiceAssistantScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function VoiceAssistantRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'VoiceAssistant');

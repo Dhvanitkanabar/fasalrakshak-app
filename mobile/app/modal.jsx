@@ -1,11 +1,14 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import ScannerScreen from '../src/screens/scanner/ScannerScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function ModalScreen({ navigation }: any) {
+const BridgedModalScanner = withRouteBridge(ScannerScreen, 'ScannerModal');
+
+export default function ModalScreen() {
   return (
     <View style={styles.container}>
-      <ScannerScreen navigation={navigation} />
+      <BridgedModalScanner />
     </View>
   );
 }

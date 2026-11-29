@@ -19,7 +19,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { inputService } from '../../services/api';
 
 export const InputComplaintScreen = ({ route, navigation }) => {
-  const { prefill } = route.params || {};
+  const { prefill } = route?.params || {};
   const { t, language } = useLanguage();
 
   const [category, setCategory] = useState(prefill?.category || 'pesticide');

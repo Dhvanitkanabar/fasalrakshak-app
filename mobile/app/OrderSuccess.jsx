@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/store/OrderSuccessScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function OrderSuccessRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'OrderSuccess');

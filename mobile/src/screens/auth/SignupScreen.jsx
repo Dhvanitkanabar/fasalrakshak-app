@@ -94,6 +94,7 @@ export const SignupScreen = ({ navigation }) => {
 
     try {
       setIsLoading(true);
+      const cleanPincode = pincode ? pincode.trim() : '';
       await signup({
         name: name.trim(),
         mobile: mobile.trim(),

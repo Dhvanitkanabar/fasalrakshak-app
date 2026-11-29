@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/storage/ProduceDispatchScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function ProduceDispatchRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'ProduceDispatch');

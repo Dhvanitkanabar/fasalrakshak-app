@@ -1,5 +1,6 @@
 import React from 'react';
 import { Drawer } from 'expo-router/drawer';
+import { useRouter } from 'expo-router';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,12 +27,19 @@ function CustomDrawerContent(props) {
     );
   };
 
+  const router = useRouter();
+
   const navItems = [
-    { key: 'index', label: t('tabHome') || 'Home', icon: 'home-outline' },
-    { key: 'weather', label: t('tabWeather') || 'Weather', icon: 'cloud-outline' },
-    { key: 'scan', label: t('tabScan') || 'Crop Doctor', icon: 'scan-outline' },
-    { key: 'history', label: t('tabHistory') || 'History', icon: 'time-outline' },
-    { key: 'profile', label: t('tabProfile') || 'Profile', icon: 'person-outline' },
+    { key: 'index', label: t('tabHome') || 'Home', icon: 'home-outline', isTab: true },
+    { key: 'weather', label: t('tabWeather') || 'Weather', icon: 'cloud-outline', isTab: true },
+    { key: 'scan', label: t('tabScan') || 'Crop Doctor', icon: 'scan-outline', isTab: true },
+    { key: 'history', label: t('tabHistory') || 'History', icon: 'time-outline', isTab: true },
+    { key: 'profile', label: t('tabProfile') || 'Profile', icon: 'person-outline', isTab: true },
+    { key: 'MarketDashboard', label: t('mandiBhavTitle') || 'Mandi Bhav', icon: 'trending-up-outline', isTab: false },
+    { key: 'AgriStoreHome', label: t('agriStoreTitle') || 'AgriStore', icon: 'cart-outline', isTab: false },
+    { key: 'SoilReport', label: t('soilHubTitle') || 'Soil Lab', icon: 'flask-outline', isTab: false },
+    { key: 'GovernmentSchemes', label: t('schemesPortalTitle') || 'Schemes', icon: 'business-outline', isTab: false },
+    { key: 'VoiceAssistant', label: t('voiceAssistantTitle') || 'Voice Sahayak', icon: 'mic-outline', isTab: false },
   ];
 
   return (
@@ -53,7 +61,15 @@ function CustomDrawerContent(props) {
             key={item.key}
             style={styles.navRow}
             onPress={() => {
-              props.navigation?.navigate('(tabs)', { screen: item.key });
+              if (item.isTab) {
+                const tabTarget = item.key === 'index' ? '/(drawer)/(tabs)' : `/(drawer)/(tabs)/${item.key}`;
+                router.navigate(tabTarget);
+              } else {
+                router.push('/' + item.key);
+              }
+              try {
+                props.navigation?.closeDrawer?.();
+              } catch (e) { }
             }}
             activeOpacity={0.7}
           >

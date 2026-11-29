@@ -20,7 +20,7 @@ import { schemeService } from '../../services/api';
 import { getSchemeById } from '../../data/governmentSchemes';
 
 export const SchemeDetailScreen = ({ route, navigation }) => {
-  const { schemeId } = route.params || {};
+  const { schemeId } = route?.params || {};
   const { user } = useAuth();
   const { t, language } = useLanguage();
 

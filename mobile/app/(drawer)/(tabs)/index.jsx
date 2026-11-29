@@ -1,6 +1,5 @@
 import React from 'react';
 import HomeScreen from '../../../src/screens/home/HomeScreen';
+import withRouteBridge from '../../../src/navigation/RouteBridge';
 
-export default function HomePage(props) {
-  return <HomeScreen {...props} />;
-}
+export default withRouteBridge(HomeScreen, 'Home');

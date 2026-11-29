@@ -10,10 +10,9 @@ import {
   Dimensions,
   TouchableWithoutFeedback,
   Platform,
-  InteractionManager,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
@@ -30,14 +29,9 @@ export const SidebarDrawer = ({
   unreadNotifications = 0,
   cartCount = 0,
 }) => {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
-  let hookNavigation = null;
-  try {
-    hookNavigation = useNavigation();
-  } catch (e) {
-    hookNavigation = null;
-  }
-  const activeNav = navigation || hookNavigation;
+  const activeNav = navigation;
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -95,26 +89,50 @@ export const SidebarDrawer = ({
   }, [isOpen, slideAnim, fadeAnim]);
 
   const handleNavigate = (screenName, params) => {
+    if (!screenName) return;
+
+    // Immediately close the drawer modal
     onClose();
-    InteractionManager.runAfterInteractions(() => {
-      if (!activeNav) return;
+
+    // Small timeout to allow native modal dismiss before navigation
+    setTimeout(() => {
       try {
         const tabMap = {
-          Scan: 'scan',
-          Weather: 'weather',
-          History: 'history',
-          Profile: 'profile',
-          Home: 'index',
+          Scan: '/(drawer)/(tabs)/scan',
+          scan: '/(drawer)/(tabs)/scan',
+          Scanner: '/(drawer)/(tabs)/scan',
+          Weather: '/(drawer)/(tabs)/weather',
+          weather: '/(drawer)/(tabs)/weather',
+          History: '/(drawer)/(tabs)/history',
+          history: '/(drawer)/(tabs)/history',
+          Profile: '/(drawer)/(tabs)/profile',
+          profile: '/(drawer)/(tabs)/profile',
+          Home: '/(drawer)/(tabs)',
+          home: '/(drawer)/(tabs)',
+          index: '/(drawer)/(tabs)',
         };
+
         if (tabMap[screenName]) {
-          activeNav.navigate('(drawer)/(tabs)', { screen: tabMap[screenName] });
+          router.navigate(tabMap[screenName]);
+          return;
+        }
+
+        // Stack routes outside bottom tabs
+        const targetPath = '/' + screenName.replace(/^\//, '');
+        if (params) {
+          router.push({ pathname: targetPath, params });
         } else {
-          activeNav.navigate(screenName, params);
+          router.push(targetPath);
         }
       } catch (err) {
         console.warn('Navigation error in SidebarDrawer:', err);
+        try {
+          if (activeNav && typeof activeNav.navigate === 'function') {
+            activeNav.navigate(screenName, params);
+          }
+        } catch (e) {}
       }
-    });
+    }, 60);
   };
 
   const farmerName = user?.name ? user.name.split(' ')[0] : t('kisanFriend');

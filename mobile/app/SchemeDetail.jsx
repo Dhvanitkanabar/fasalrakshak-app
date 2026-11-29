@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/schemes/SchemeDetailScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function SchemeDetailRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'SchemeDetail');

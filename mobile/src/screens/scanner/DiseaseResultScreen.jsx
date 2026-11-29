@@ -20,7 +20,7 @@ import { diseaseService } from '../../services/diseaseService';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export const DiseaseResultScreen = ({ route, navigation }) => {
-  const { result, imageUri } = route.params || {};
+  const { result, imageUri } = route?.params || {};
   const { t } = useLanguage();
 
   const [activeImageView, setActiveImageView] = useState('original'); 

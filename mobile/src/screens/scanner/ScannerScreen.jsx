@@ -16,7 +16,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { useIsFocused } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
@@ -40,10 +40,24 @@ const CROP_HINTS = [
   'Chili',
 ];
 
-export const ScannerScreen = ({ navigation }) => {
+export const ScannerScreen = ({ navigation: propNavigation }) => {
+  const router = useRouter();
+  const navigation = propNavigation;
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const isFocused = useIsFocused();
+  const [isFocused, setIsFocused] = useState(true);
+
+  useEffect(() => {
+    if (navigation && typeof navigation.addListener === 'function') {
+      const unsubFocus = navigation.addListener('focus', () => setIsFocused(true));
+      const unsubBlur = navigation.addListener('blur', () => setIsFocused(false));
+      return () => {
+        if (typeof unsubFocus === 'function') unsubFocus();
+        if (typeof unsubBlur === 'function') unsubBlur();
+      };
+    }
+  }, [navigation]);
+
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef(null);
 
@@ -164,10 +178,12 @@ export const ScannerScreen = ({ navigation }) => {
   };
 
   const handleCloseScanner = () => {
-    if (navigation.canGoBack()) {
+    if (navigation && typeof navigation.canGoBack === 'function' && navigation.canGoBack()) {
       navigation.goBack();
-    } else {
-      navigation.navigate('MainTabs', { screen: 'Home' });
+    } else if (navigation && typeof navigation.navigate === 'function') {
+      navigation.navigate('Home');
+    } else if (router) {
+      router.navigate('/(drawer)/(tabs)');
     }
   };
 
@@ -187,10 +203,20 @@ export const ScannerScreen = ({ navigation }) => {
       const cropParam = selectedCrop === 'All Crops' ? '' : selectedCrop;
       const prediction = await diseaseService.predictDisease(capturedAsset, cropParam);
 
-      navigation.navigate('DiseaseResult', {
-        result: prediction,
-        imageUri: capturedAsset.uri,
-      });
+      if (navigation && typeof navigation.navigate === 'function') {
+        navigation.navigate('DiseaseResult', {
+          result: prediction,
+          imageUri: capturedAsset.uri,
+        });
+      } else if (router) {
+        router.push({
+          pathname: '/DiseaseResult',
+          params: {
+            result: JSON.stringify(prediction),
+            imageUri: capturedAsset.uri,
+          },
+        });
+      }
     } catch (err) {
       console.warn('Diagnosis failed:', err);
       Alert.alert(

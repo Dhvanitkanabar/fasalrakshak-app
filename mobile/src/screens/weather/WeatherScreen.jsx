@@ -11,7 +11,8 @@ import {
   Dimensions,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
@@ -24,7 +25,10 @@ import { agriService } from '../../services/api';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-export const WeatherScreen = ({ navigation }) => {
+export const WeatherScreen = ({ navigation: propNavigation }) => {
+  const router = useRouter();
+  const navigation = propNavigation;
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -553,7 +557,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.sm,
-    paddingBottom: 130, 
+    paddingBottom: 140, 
   },
 
   header: {

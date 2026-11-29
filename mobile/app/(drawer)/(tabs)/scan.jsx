@@ -1,6 +1,5 @@
 import React from 'react';
 import ScannerScreen from '../../../src/screens/scanner/ScannerScreen';
+import withRouteBridge from '../../../src/navigation/RouteBridge';
 
-export default function ScanPage(props) {
-  return <ScannerScreen {...props} />;
-}
+export default withRouteBridge(ScannerScreen, 'Scan');

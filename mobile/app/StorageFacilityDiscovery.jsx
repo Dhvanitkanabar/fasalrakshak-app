@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/storage/StorageFacilityDiscoveryScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function StorageFacilityDiscoveryRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'StorageFacilityDiscovery');

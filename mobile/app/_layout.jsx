@@ -1,12 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, LogBox } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
-
-LogBox.ignoreLogs([
-  "The action 'CLOSE_DRAWER' was not handled by any navigator",
-  "Couldn't find a theme",
-  'Cannot connect to server at https://mean-sensitivity',
-]);
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -17,6 +11,11 @@ import { LanguageProvider } from '../src/contexts/LanguageContext';
 import { StoreProvider } from '../src/contexts/StoreContext';
 import ErrorBoundary from '../src/components/common/ErrorBoundary';
 import { COLORS, FONT_SIZES, SPACING } from '../src/constants/theme';
+
+LogBox.ignoreLogs([
+  "The action 'CLOSE_DRAWER' was not handled by any navigator",
+  "InteractionManager has been removed",
+]);
 
 export const unstable_settings = {
   anchor: '(drawer)',
@@ -33,9 +32,9 @@ function RootLayoutNav() {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/login' as any);
+      router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(drawer)/(tabs)' as any);
+      router.replace('/(drawer)/(tabs)');
     }
   }, [isAuthenticated, isLoading, segments]);
 
@@ -73,6 +72,7 @@ function RootLayoutNav() {
                 animation: 'slide_from_bottom',
               }}
             />
+            <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
           </Stack>
         </ThemeProvider>
       </SafeAreaProvider>

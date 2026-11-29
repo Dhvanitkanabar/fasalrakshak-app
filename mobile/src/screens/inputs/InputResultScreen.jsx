@@ -16,7 +16,7 @@ import Button from '../../components/common/Button';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export const InputResultScreen = ({ route, navigation }) => {
-  const { verificationData, inputParams, verificationId } = route.params || {};
+  const { verificationData, inputParams, verificationId } = route?.params || {};
   const { t, language } = useLanguage();
 
   if (!verificationData) {

@@ -10,7 +10,8 @@ import {
   TextInput,
   Image,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import Card from '../../components/common/Card';
@@ -18,7 +19,10 @@ import Button from '../../components/common/Button';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { diseaseService } from '../../services/diseaseService';
 
-export const HistoryScreen = ({ navigation }) => {
+export const HistoryScreen = ({ navigation: propNavigation }) => {
+  const router = useRouter();
+  const navigation = propNavigation;
+  const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const [scans, setScans] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');

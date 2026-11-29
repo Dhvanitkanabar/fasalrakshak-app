@@ -1,6 +1,5 @@
 import React from 'react';
 import ScreenComponent from '../src/screens/storage/SmartStorageAdvisorScreen';
+import withRouteBridge from '../src/navigation/RouteBridge';
 
-export default function SmartStorageAdvisorRoute(props) {
-  return <ScreenComponent {...props} />;
-}
+export default withRouteBridge(ScreenComponent, 'SmartStorageAdvisor');

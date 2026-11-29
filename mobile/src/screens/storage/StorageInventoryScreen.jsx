@@ -143,7 +143,12 @@ export const StorageInventoryScreen = ({ navigation }) => {
         </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filtersScroll}
+        contentContainerStyle={styles.filtersContent}
+      >
         {STATUS_FILTERS.map((f) => {
           const isSelected = selectedStatus === f.id;
           return (
@@ -394,14 +399,21 @@ const styles = StyleSheet.create({
   filtersScroll: {
     backgroundColor: '#fff',
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
+    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
+    flexGrow: 0,
+    height: 48,
+  },
+  filtersContent: {
+    alignItems: 'center',
   },
   filterPill: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 5,
-    borderRadius: BORDER_RADIUS.full,
+    paddingHorizontal: 14,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 16,
     backgroundColor: '#f1f5f9',
     marginRight: SPACING.xs,
   },
@@ -409,12 +421,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   filterPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: COLORS.textSecondary,
   },
   filterPillTextActive: {
     color: '#fff',
+    fontWeight: '700',
   },
   container: {
     flex: 1,
