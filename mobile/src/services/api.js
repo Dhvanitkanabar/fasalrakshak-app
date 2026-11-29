@@ -24,12 +24,16 @@ export const loadStoredApiUrl = async () => {
   try {
     const stored = await SecureStore.getItemAsync('fasal_custom_api_url');
     if (stored) {
+      if (stored.includes('mean-sensitivity') || (stored.includes('trycloudflare.com') && stored !== API_CONFIG.BASE_URL)) {
+        await SecureStore.deleteItemAsync('fasal_custom_api_url');
+        return setApiBaseUrl(API_CONFIG.BASE_URL);
+      }
       return setApiBaseUrl(stored);
     }
   } catch (e) {
     
   }
-  return API_CONFIG.BASE_URL;
+  return setApiBaseUrl(API_CONFIG.BASE_URL);
 };
 
 export const saveCustomApiUrl = async (url) => {
@@ -46,7 +50,7 @@ export const saveCustomApiUrl = async (url) => {
 export const resetApiUrlToDefault = async () => {
   try {
     await SecureStore.deleteItemAsync('fasal_custom_api_url');
-    const defaultUrl = 'https://mean-sensitivity-mph-analyses.trycloudflare.com';
+    const defaultUrl = 'https://hundred-russia-delayed-affiliated.trycloudflare.com';
     return setApiBaseUrl(defaultUrl);
   } catch (e) {
     console.warn('Failed to reset API URL:', e);
@@ -94,7 +98,7 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     let errorMessage = 'Network error. Please check your internet or server connection.';
     let statusCode = null;
 
@@ -102,11 +106,21 @@ apiClient.interceptors.response.use(
 
     if (error.response) {
       statusCode = error.response.status;
-      
       errorMessage = error.response.data?.message || `Server returned error (${statusCode})`;
     } else if (error.code === 'ECONNABORTED') {
       errorMessage = `Server timed out (${currentBaseUrl}). Please make sure your iPhone and PC are connected to the same Wi-Fi.`;
     } else if (error.message && error.message.includes('Network Error')) {
+      if (apiClient.defaults.baseURL !== API_CONFIG.BASE_URL) {
+        try {
+          await SecureStore.deleteItemAsync('fasal_custom_api_url');
+        } catch (e) {}
+        setApiBaseUrl(API_CONFIG.BASE_URL);
+        if (error.config && !error.config._retried) {
+          error.config._retried = true;
+          error.config.baseURL = API_CONFIG.BASE_URL;
+          return apiClient(error.config);
+        }
+      }
       errorMessage = `Cannot connect to server at ${currentBaseUrl}. Check Wi-Fi connection.`;
     }
 

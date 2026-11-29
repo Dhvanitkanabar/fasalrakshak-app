@@ -1,9 +1,6 @@
 import React from 'react';
 import { Drawer } from 'expo-router/drawer';
-import {
-  DrawerContentScrollView,
-  DrawerItemList,
-} from '@react-navigation/drawer';
+import { DrawerContentScrollView } from '@react-navigation/drawer';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -29,6 +26,14 @@ function CustomDrawerContent(props) {
     );
   };
 
+  const navItems = [
+    { key: 'index', label: t('tabHome') || 'Home', icon: 'home-outline' },
+    { key: 'weather', label: t('tabWeather') || 'Weather', icon: 'cloud-outline' },
+    { key: 'scan', label: t('tabScan') || 'Crop Doctor', icon: 'scan-outline' },
+    { key: 'history', label: t('tabHistory') || 'History', icon: 'time-outline' },
+    { key: 'profile', label: t('tabProfile') || 'Profile', icon: 'person-outline' },
+  ];
+
   return (
     <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerContainer}>
       <View style={styles.header}>
@@ -43,7 +48,19 @@ function CustomDrawerContent(props) {
       </View>
 
       <View style={styles.navList}>
-        <DrawerItemList {...props} />
+        {navItems.map((item) => (
+          <TouchableOpacity
+            key={item.key}
+            style={styles.navRow}
+            onPress={() => {
+              props.navigation?.navigate('(tabs)', { screen: item.key });
+            }}
+            activeOpacity={0.7}
+          >
+            <Ionicons name={item.icon} size={22} color={COLORS.primary} style={styles.navIcon} />
+            <Text style={styles.navLabel}>{item.label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <View style={styles.footer}>
@@ -129,7 +146,24 @@ const styles = StyleSheet.create({
   },
   navList: {
     flex: 1,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
+  navRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    marginBottom: 4,
+  },
+  navIcon: {
+    marginRight: 14,
+  },
+  navLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.primaryText,
   },
   footer: {
     padding: 20,

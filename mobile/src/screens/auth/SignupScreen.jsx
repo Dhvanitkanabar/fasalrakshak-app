@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../constants/theme';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -19,6 +20,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export const SignupScreen = ({ navigation }) => {
+  const router = useRouter();
   const { signup } = useAuth();
   const { t, language } = useLanguage();
 
@@ -117,7 +119,15 @@ export const SignupScreen = ({ navigation }) => {
         <View style={styles.navBar}>
           <TouchableOpacity
             style={styles.circularBackBtn}
-            onPress={() => navigation.goBack()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else if (navigation && navigation.goBack) {
+                navigation.goBack();
+              } else {
+                router.replace('/(auth)/login');
+              }
+            }}
             activeOpacity={0.7}
             accessibilityLabel={t('back')}
           >
@@ -355,7 +365,7 @@ export const SignupScreen = ({ navigation }) => {
           <View style={styles.footerRow}>
             <Text style={styles.footerPrompt}>{t('alreadyHaveAccount')} </Text>
             <TouchableOpacity
-              onPress={() => navigation.navigate('Login')}
+              onPress={() => router.push('/(auth)/login')}
               activeOpacity={0.7}
             >
               <Text style={styles.loginLink}>{t('loginLink')}</Text>

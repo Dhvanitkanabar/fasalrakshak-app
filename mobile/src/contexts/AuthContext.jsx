@@ -26,6 +26,12 @@ export const AuthProvider = ({ children }) => {
   const restoreSession = async () => {
     try {
       setIsLoading(true);
+      try {
+        const stored = await SecureStore.getItemAsync('fasal_custom_api_url');
+        if (stored && (stored.includes('mean-sensitivity') || (stored.includes('trycloudflare.com') && stored !== API_CONFIG.BASE_URL))) {
+          await SecureStore.deleteItemAsync('fasal_custom_api_url');
+        }
+      } catch (e) {}
       await loadStoredApiUrl();
       const savedToken = await SecureStore.getItemAsync(API_CONFIG.TOKEN_KEY);
 

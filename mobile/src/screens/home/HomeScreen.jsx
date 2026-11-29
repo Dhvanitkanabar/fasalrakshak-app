@@ -239,13 +239,12 @@ export const HomeScreen = ({ navigation }) => {
         </View>
 
         <View style={styles.heroBannerOuter}>
-          <ImageBackground
-            source={FARMER_HERO_IMG}
-            style={styles.heroBackground}
-            imageStyle={styles.heroImageStyle}
-            resizeMode="cover"
-          >
-            
+          <View style={styles.heroBackground}>
+            <Image
+              source={FARMER_HERO_IMG}
+              style={[StyleSheet.absoluteFillObject, styles.heroImageStyle]}
+              resizeMode="cover"
+            />
             <View style={styles.heroDarkOverlay}>
               
               <View style={styles.heroTopBadgesRow}>
@@ -297,7 +296,7 @@ export const HomeScreen = ({ navigation }) => {
                 </View>
               </View>
             </View>
-          </ImageBackground>
+          </View>
         </View>
 
         <View style={styles.storyChipsSection}>

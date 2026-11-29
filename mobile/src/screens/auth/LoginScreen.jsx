@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../constants/theme';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -19,6 +20,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export const LoginScreen = ({ navigation }) => {
+  const router = useRouter();
   const { login } = useAuth();
   const { t, language } = useLanguage();
 
@@ -79,7 +81,13 @@ export const LoginScreen = ({ navigation }) => {
           <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => navigation.goBack()}
+              onPress={() => {
+                if (router.canGoBack()) {
+                  router.back();
+                } else if (navigation && navigation.goBack) {
+                  navigation.goBack();
+                }
+              }}
               activeOpacity={0.7}
             >
               <Ionicons name="arrow-back" size={24} color={COLORS.primaryText} />
@@ -151,7 +159,7 @@ export const LoginScreen = ({ navigation }) => {
           <View style={styles.footerRow}>
             <Text style={styles.footerPrompt}>{t('noAccount')} </Text>
             <TouchableOpacity
-              onPress={() => navigation.navigate('Signup')}
+              onPress={() => router.push('/(auth)/signup')}
               activeOpacity={0.7}
             >
               <Text style={styles.signupLink}>{t('registerHere')}</Text>

@@ -22,7 +22,7 @@ const getDevApiUrl = () => {
     return 'http://10.0.2.2:5000';
   }
 
-  return 'https://mean-sensitivity-mph-analyses.trycloudflare.com';
+  return 'https://hundred-russia-delayed-affiliated.trycloudflare.com';
 };
 
 export const API_CONFIG = {
