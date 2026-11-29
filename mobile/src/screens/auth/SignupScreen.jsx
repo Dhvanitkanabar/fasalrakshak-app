@@ -79,6 +79,11 @@ export const SignupScreen = ({ navigation }) => {
       newErrors.district = t('districtRequired');
     }
 
+    const cleanPincode = pincode.trim();
+    if (cleanPincode && !/^\d{6}$/.test(cleanPincode)) {
+      newErrors.pincode = t('pincodeInvalid') || 'Postal PIN code must be 6 digits';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -96,8 +101,8 @@ export const SignupScreen = ({ navigation }) => {
         gender,
         village: village.trim(),
         district: district.trim(),
-        taluka: taluka.trim(),
-        pincode: pincode.trim(),
+        taluka: taluka ? taluka.trim() : undefined,
+        pincode: cleanPincode || undefined,
         state: stateName.trim() || 'Gujarat',
         landSize: landSize ? landSize.trim() : undefined,
       });

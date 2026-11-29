@@ -1,6 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, LogBox } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
+
+LogBox.ignoreLogs([
+  "The action 'CLOSE_DRAWER' was not handled by any navigator",
+  "Couldn't find a theme",
+  'Cannot connect to server at https://mean-sensitivity',
+]);
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -9,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
 import { LanguageProvider } from '../src/contexts/LanguageContext';
 import { StoreProvider } from '../src/contexts/StoreContext';
+import ErrorBoundary from '../src/components/common/ErrorBoundary';
 import { COLORS, FONT_SIZES, SPACING } from '../src/constants/theme';
 
 export const unstable_settings = {
@@ -75,13 +82,15 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <StoreProvider>
-          <RootLayoutNav />
-        </StoreProvider>
-      </AuthProvider>
-    </LanguageProvider>
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AuthProvider>
+          <StoreProvider>
+            <RootLayoutNav />
+          </StoreProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 }
 

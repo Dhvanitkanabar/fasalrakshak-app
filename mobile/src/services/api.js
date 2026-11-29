@@ -12,7 +12,10 @@ export const apiClient = axios.create({
 
 export const setApiBaseUrl = (newUrl) => {
   if (newUrl && typeof newUrl === 'string') {
-    const clean = newUrl.trim().replace(/\/+$/, '');
+    let clean = newUrl.trim().replace(/\/+$/, '');
+    if (clean.includes('mean-sensitivity')) {
+      clean = API_CONFIG.BASE_URL;
+    }
     apiClient.defaults.baseURL = clean;
     API_CONFIG.BASE_URL = clean;
     return clean;
@@ -24,7 +27,7 @@ export const loadStoredApiUrl = async () => {
   try {
     const stored = await SecureStore.getItemAsync('fasal_custom_api_url');
     if (stored) {
-      if (stored.includes('mean-sensitivity') || (stored.includes('trycloudflare.com') && stored !== API_CONFIG.BASE_URL)) {
+      if (stored.includes('mean-sensitivity') || stored.includes('trycloudflare.com')) {
         await SecureStore.deleteItemAsync('fasal_custom_api_url');
         return setApiBaseUrl(API_CONFIG.BASE_URL);
       }

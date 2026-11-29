@@ -10,8 +10,10 @@ import {
   Dimensions,
   TouchableWithoutFeedback,
   Platform,
+  InteractionManager,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
@@ -29,6 +31,22 @@ export const SidebarDrawer = ({
   cartCount = 0,
 }) => {
   const insets = useSafeAreaInsets();
+  let hookNavigation = null;
+  try {
+    hookNavigation = useNavigation();
+  } catch (e) {
+    hookNavigation = null;
+  }
+  const activeNav = navigation || hookNavigation;
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
   const { user, logout } = useAuth();
   const { t, language, setLanguage, languages } = useLanguage();
 
@@ -78,9 +96,25 @@ export const SidebarDrawer = ({
 
   const handleNavigate = (screenName, params) => {
     onClose();
-    setTimeout(() => {
-      navigation.navigate(screenName, params);
-    }, 120);
+    InteractionManager.runAfterInteractions(() => {
+      if (!activeNav) return;
+      try {
+        const tabMap = {
+          Scan: 'scan',
+          Weather: 'weather',
+          History: 'history',
+          Profile: 'profile',
+          Home: 'index',
+        };
+        if (tabMap[screenName]) {
+          activeNav.navigate('(drawer)/(tabs)', { screen: tabMap[screenName] });
+        } else {
+          activeNav.navigate(screenName, params);
+        }
+      } catch (err) {
+        console.warn('Navigation error in SidebarDrawer:', err);
+      }
+    });
   };
 
   const farmerName = user?.name ? user.name.split(' ')[0] : t('kisanFriend');

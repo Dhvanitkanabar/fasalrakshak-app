@@ -7,9 +7,10 @@ import {
   TouchableOpacity,
   RefreshControl,
   Image,
-  ImageBackground,
+  Dimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, BORDER_RADIUS, SHADOWS } from '../../constants/theme';
 import Card from '../../components/common/Card';
@@ -28,7 +29,18 @@ const MARKET_CROPS_IMG = require('../../../assets/images/market_crops.jpg');
 const SEASONAL_FARM_IMG = require('../../../assets/images/seasonal_farm_guide.jpg');
 const SOIL_HEALTH_IMG = require('../../../assets/images/soil_health.jpg');
 
-export const HomeScreen = ({ navigation }) => {
+const { height: screenHeight } = Dimensions.get('window');
+const HERO_BANNER_HEIGHT = Math.min(Math.max(Math.round(screenHeight * 0.36), 230), 270);
+
+export const HomeScreen = ({ navigation: propNavigation }) => {
+  let hookNavigation = null;
+  try {
+    hookNavigation = useNavigation();
+  } catch (e) {
+    hookNavigation = null;
+  }
+  const navigation = propNavigation || hookNavigation;
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const { cartCount } = useStore();
@@ -103,6 +115,26 @@ export const HomeScreen = ({ navigation }) => {
   const isRainLikely = (currentWeather?.precipitation || 0) > 0 || (currentWeather?.weather_code || 0) >= 51;
   const isWindy = (currentWeather?.wind_speed_10m || 0) > 18;
   const isSprayFavorable = !isRainLikely && !isWindy;
+
+  const handleNav = (routeName, params) => {
+    if (!navigation) return;
+    try {
+      const tabMap = {
+        Scan: 'scan',
+        Weather: 'weather',
+        History: 'history',
+        Profile: 'profile',
+        Home: 'index',
+      };
+      if (tabMap[routeName]) {
+        navigation.navigate('(drawer)/(tabs)', { screen: tabMap[routeName] });
+      } else {
+        navigation.navigate(routeName, params);
+      }
+    } catch (e) {
+      console.warn('Navigation error in HomeScreen:', e);
+    }
+  };
 
   const quickActions = [
     {
@@ -200,7 +232,7 @@ export const HomeScreen = ({ navigation }) => {
 
           <TouchableOpacity
             style={styles.farmerProfileBlock}
-            onPress={() => navigation.navigate('Profile')}
+            onPress={() => handleNav('Profile')}
             activeOpacity={0.8}
             accessibilityLabel="Farmer Profile"
           >
@@ -228,7 +260,7 @@ export const HomeScreen = ({ navigation }) => {
 
             <TouchableOpacity
               style={styles.iconBtn}
-              onPress={() => navigation.navigate('NotificationCenter')}
+              onPress={() => handleNav('NotificationCenter')}
               activeOpacity={0.7}
               accessibilityLabel="Notifications"
             >
@@ -271,7 +303,7 @@ export const HomeScreen = ({ navigation }) => {
 
               <TouchableOpacity
                 style={styles.heroScanButton}
-                onPress={() => navigation.navigate('Scan')}
+                onPress={() => handleNav('Scan')}
                 activeOpacity={0.88}
               >
                 <Ionicons name="camera" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
@@ -309,7 +341,7 @@ export const HomeScreen = ({ navigation }) => {
               <TouchableOpacity
                 key={action.id}
                 style={styles.storyChipItem}
-                onPress={() => navigation.navigate(action.route)}
+                onPress={() => handleNav(action.route)}
                 activeOpacity={0.75}
               >
                 <View style={[styles.storyChipCircle, { backgroundColor: action.bgColor }]}>
@@ -325,7 +357,7 @@ export const HomeScreen = ({ navigation }) => {
 
         <TouchableOpacity
           style={styles.voiceBanner}
-          onPress={() => navigation.navigate('VoiceAssistant')}
+          onPress={() => handleNav('VoiceAssistant')}
           activeOpacity={0.85}
         >
           <View style={styles.voiceMicOuterCircle}>
@@ -359,7 +391,7 @@ export const HomeScreen = ({ navigation }) => {
 
         <Card style={styles.weatherCard}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('Weather')}
+            onPress={() => handleNav('Weather')}
             activeOpacity={0.75}
           >
             <View style={styles.cardHeader}>
@@ -446,7 +478,7 @@ export const HomeScreen = ({ navigation }) => {
 
         <Card style={styles.mandiCard}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('MarketDashboard')}
+            onPress={() => handleNav('MarketDashboard')}
             activeOpacity={0.8}
           >
             
@@ -529,7 +561,7 @@ export const HomeScreen = ({ navigation }) => {
 
         <TouchableOpacity
           style={styles.guideCard}
-          onPress={() => navigation.navigate('CropIntelligence')}
+          onPress={() => handleNav('CropIntelligence')}
           activeOpacity={0.85}
         >
           <View style={styles.guideImageWrapper}>
@@ -569,7 +601,7 @@ export const HomeScreen = ({ navigation }) => {
 
         <TouchableOpacity
           style={styles.soilCard}
-          onPress={() => navigation.navigate('SoilReport')}
+          onPress={() => handleNav('SoilReport')}
           activeOpacity={0.85}
         >
           <View style={styles.soilRow}>
@@ -624,7 +656,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 140, 
+    paddingBottom: 150, 
   },
 
   topBar: {
@@ -741,14 +773,20 @@ const styles = StyleSheet.create({
   },
   heroBackground: {
     width: '100%',
+    minHeight: HERO_BANNER_HEIGHT,
+    position: 'relative',
   },
   heroImageStyle: {
     borderRadius: 18,
+    width: '100%',
+    height: '100%',
   },
   heroDarkOverlay: {
     backgroundColor: 'rgba(6, 26, 14, 0.76)',
     padding: 16,
     width: '100%',
+    minHeight: HERO_BANNER_HEIGHT,
+    justifyContent: 'space-between',
   },
   heroTopBadgesRow: {
     flexDirection: 'row',

@@ -72,12 +72,16 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
   const getTabInfo = (routeName) => {
     switch (routeName) {
       case 'Home':
+      case 'index':
+      case '(tabs)':
+      case 'home':
         return {
           label: t('tabHome') || 'Home',
           iconActive: 'home',
           iconInactive: 'home-outline',
         };
       case 'Weather':
+      case 'weather':
         return {
           label: t('tabWeather') || 'Weather',
           iconActive: 'partly-sunny',
@@ -85,18 +89,21 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
         };
       case 'Scan':
       case 'Scanner':
+      case 'scan':
         return {
           label: t('tabScan') || 'AI Scan',
           iconActive: 'camera',
           iconInactive: 'camera-outline',
         };
       case 'History':
+      case 'history':
         return {
           label: t('tabHistory') || 'History',
           iconActive: 'time',
           iconInactive: 'time-outline',
         };
       case 'Profile':
+      case 'profile':
         return {
           label: t('tabProfile') || 'Profile',
           iconActive: 'person',
@@ -204,7 +211,7 @@ export const CustomTabBar = ({ state, descriptors, navigation }) => {
           const isFocused = state.index === index;
           const isHovered = hoveredIndex === index;
           const tab = getTabInfo(route.name);
-          const isCentralScan = route.name === 'Scan' || route.name === 'Scanner';
+          const isCentralScan = route.name === 'Scan' || route.name === 'Scanner' || route.name === 'scan';
 
           const onPress = () => {
             const event = navigation.emit({

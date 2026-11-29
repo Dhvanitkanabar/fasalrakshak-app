@@ -1,9 +1,11 @@
 import { Platform, NativeModules } from 'react-native';
 
+const LIVE_TUNNEL_URL = 'https://hundred-russia-delayed-affiliated.trycloudflare.com';
+
 const getDevApiUrl = () => {
-  
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  const envUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envUrl && typeof envUrl === 'string' && !envUrl.includes('mean-sensitivity')) {
+    return envUrl.trim().replace(/\/+$/, '');
   }
 
   try {
@@ -22,7 +24,7 @@ const getDevApiUrl = () => {
     return 'http://10.0.2.2:5000';
   }
 
-  return 'https://hundred-russia-delayed-affiliated.trycloudflare.com';
+  return LIVE_TUNNEL_URL;
 };
 
 export const API_CONFIG = {
