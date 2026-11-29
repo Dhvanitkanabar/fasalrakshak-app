@@ -221,7 +221,7 @@ export const MarketDashboardScreen = ({ navigation }) => {
                 }
               >
                 <Ionicons name="calculator-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.calcActionText}>{t('netReturnCalcTitle')}</Text>
+                <Text style={styles.calcActionText} numberOfLines={1}>{t('netReturnCalcTitle')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.trendsActionBtn}
@@ -233,7 +233,7 @@ export const MarketDashboardScreen = ({ navigation }) => {
                 }
               >
                 <Ionicons name="stats-chart-outline" size={18} color={COLORS.primary} />
-                <Text style={styles.trendsActionText}>{t('priceTrendsTitle')}</Text>
+                <Text style={styles.trendsActionText} numberOfLines={1}>{t('priceTrendsTitle')}</Text>
               </TouchableOpacity>
             </View>
           </Card>
@@ -613,11 +613,12 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: SPACING.sm,
+    justifyContent: 'space-between',
+    rowGap: 12,
     marginBottom: 24,
   },
   gridTile: {
-    width: '48%',
+    width: '48.5%',
     backgroundColor: '#FFFFFF',
     borderRadius: BORDER_RADIUS.md,
     padding: 16,

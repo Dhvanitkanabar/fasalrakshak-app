@@ -392,11 +392,12 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: SPACING.sm,
+    justifyContent: 'space-between',
+    rowGap: 12,
     marginBottom: 24,
   },
   gridTile: {
-    width: '48%',
+    width: '48.5%',
     minHeight: 148,
     backgroundColor: '#FFFFFF',
     borderRadius: BORDER_RADIUS.md,

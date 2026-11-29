@@ -574,6 +574,7 @@ export const HomeScreen = ({ navigation: propNavigation }) => {
               style={styles.guideImage}
               resizeMode="cover"
             />
+            <View style={styles.guideImageOverlay} />
             <View style={styles.guideBadge}>
               <Text style={styles.guideBadgeText}>
                 {language === 'gu' ? '🌾 રવી પાક સલાહ' : language === 'hi' ? '🌾 रबी फसल सलाह' : '🌾 Rabi Season Guide'}
@@ -1266,6 +1267,10 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     width: '100%',
     height: '100%',
+  },
+  guideImageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.22)',
   },
   guideBadge: {
     position: 'absolute',

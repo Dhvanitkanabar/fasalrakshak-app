@@ -398,22 +398,24 @@ const styles = StyleSheet.create({
   },
   filtersScroll: {
     backgroundColor: '#fff',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
     flexGrow: 0,
-    height: 48,
+    height: 52,
   },
   filtersContent: {
+    flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 8,
   },
   filterPill: {
-    paddingHorizontal: 14,
-    height: 32,
+    paddingHorizontal: 16,
+    height: 34,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 16,
+    alignSelf: 'center',
     backgroundColor: '#f1f5f9',
     marginRight: SPACING.xs,
   },
@@ -434,6 +436,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: SPACING.md,
+    paddingBottom: 130,
   },
   loadingContainer: {
     flex: 1,
