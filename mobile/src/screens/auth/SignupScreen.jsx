@@ -16,6 +16,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 import LanguageSelector from '../../components/common/LanguageSelector';
+import ServerConfigModal from '../../components/common/ServerConfigModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -39,6 +40,7 @@ export const SignupScreen = ({ navigation }) => {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showServerModal, setShowServerModal] = useState(false);
 
   const genderOptions = [
     { label: t('genderMale'), value: 'male', icon: 'man-outline' },
@@ -145,6 +147,14 @@ export const SignupScreen = ({ navigation }) => {
           </View>
 
           <View style={styles.navActions}>
+            <TouchableOpacity
+              style={styles.serverIconBtn}
+              onPress={() => setShowServerModal(true)}
+              activeOpacity={0.7}
+              accessibilityLabel="Server connection settings"
+            >
+              <Ionicons name="server-outline" size={18} color={COLORS.primary} />
+            </TouchableOpacity>
             <LanguageSelector />
           </View>
         </View>
@@ -167,7 +177,19 @@ export const SignupScreen = ({ navigation }) => {
           {serverError ? (
             <View style={styles.serverErrorBanner}>
               <Ionicons name="alert-circle" size={18} color={COLORS.error} />
-              <Text style={styles.serverErrorText}>{serverError}</Text>
+              <View style={styles.serverErrorBody}>
+                <Text style={styles.serverErrorText}>{serverError}</Text>
+                <TouchableOpacity
+                  style={styles.serverConfigPrompt}
+                  onPress={() => setShowServerModal(true)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="flash-outline" size={13} color={COLORS.primary} />
+                  <Text style={styles.serverConfigPromptText}>
+                    Auto-Detect or Change Server Connection →
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           ) : null}
 
@@ -379,6 +401,12 @@ export const SignupScreen = ({ navigation }) => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ServerConfigModal
+        visible={showServerModal}
+        onClose={() => setShowServerModal(false)}
+        onSaved={() => setServerError('')}
+      />
     </SafeAreaView>
   );
 };
@@ -423,6 +451,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  serverIconBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#DCFCE7',
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -469,7 +504,7 @@ const styles = StyleSheet.create({
   },
   serverErrorBanner: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     backgroundColor: COLORS.errorBg,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.md,
@@ -478,12 +513,26 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     gap: 8,
   },
+  serverErrorBody: {
+    flex: 1,
+  },
   serverErrorText: {
     color: COLORS.error,
     fontSize: FONT_SIZES.xs,
     fontWeight: '600',
-    flex: 1,
     lineHeight: 16,
+  },
+  serverConfigPrompt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    gap: 4,
+  },
+  serverConfigPromptText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.primary,
+    textDecorationLine: 'underline',
   },
   sectionCard: {
     padding: 18,

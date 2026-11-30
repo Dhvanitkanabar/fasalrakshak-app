@@ -1,6 +1,6 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import { API_CONFIG } from '../constants/config';
+import { API_CONFIG, getCandidateUrls, LIVE_TUNNEL_URL, LOCAL_WIFI_URL } from '../constants/config';
 
 export const apiClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
@@ -13,7 +13,7 @@ export const apiClient = axios.create({
 export const setApiBaseUrl = (newUrl) => {
   if (newUrl && typeof newUrl === 'string') {
     let clean = newUrl.trim().replace(/\/+$/, '');
-    if (clean.includes('mean-sensitivity')) {
+    if (clean.includes('mean-sensitivity') || clean.includes('hundred-russia')) {
       clean = API_CONFIG.BASE_URL;
     }
     apiClient.defaults.baseURL = clean;
@@ -23,11 +23,30 @@ export const setApiBaseUrl = (newUrl) => {
   return apiClient.defaults.baseURL;
 };
 
+export const findWorkingServer = async () => {
+  const candidates = getCandidateUrls();
+  for (const candidate of candidates) {
+    try {
+      const startTime = Date.now();
+      const res = await axios.get(`${candidate}/api/health`, { timeout: 3000 });
+      if (res.status === 200 && res.data?.success) {
+        const latency = Date.now() - startTime;
+        setApiBaseUrl(candidate);
+        await saveCustomApiUrl(candidate);
+        return { ok: true, url: candidate, latency, data: res.data };
+      }
+    } catch (e) {
+      // try next candidate
+    }
+  }
+  return { ok: false, url: apiClient.defaults.baseURL || API_CONFIG.BASE_URL };
+};
+
 export const loadStoredApiUrl = async () => {
   try {
     const stored = await SecureStore.getItemAsync('fasal_custom_api_url');
     if (stored) {
-      if (stored.includes('mean-sensitivity') || stored.includes('trycloudflare.com')) {
+      if (stored.includes('mean-sensitivity') || stored.includes('hundred-russia')) {
         await SecureStore.deleteItemAsync('fasal_custom_api_url');
         return setApiBaseUrl(API_CONFIG.BASE_URL);
       }
@@ -53,7 +72,7 @@ export const saveCustomApiUrl = async (url) => {
 export const resetApiUrlToDefault = async () => {
   try {
     await SecureStore.deleteItemAsync('fasal_custom_api_url');
-    const defaultUrl = 'https://rug-electronics-civilization-verbal.trycloudflare.com';
+    const defaultUrl = LIVE_TUNNEL_URL || LOCAL_WIFI_URL;
     return setApiBaseUrl(defaultUrl);
   } catch (e) {
     console.warn('Failed to reset API URL:', e);
@@ -107,23 +126,30 @@ apiClient.interceptors.response.use(
 
     const currentBaseUrl = apiClient.defaults.baseURL || API_CONFIG.BASE_URL;
 
+    // Automatic failover: if connection dropped or network error, attempt candidate fallback
+    if (!error.response && error.config && !error.config._fallbackRetried) {
+      const isNetError = error.message && error.message.includes('Network Error');
+      const isTimeout = error.code === 'ECONNABORTED' || (error.message && error.message.includes('timeout'));
+      if (isNetError || isTimeout) {
+        error.config._fallbackRetried = true;
+        try {
+          const fallback = await findWorkingServer();
+          if (fallback.ok && fallback.url) {
+            error.config.baseURL = fallback.url;
+            return apiClient(error.config);
+          }
+        } catch (fbErr) {
+          // Fallback discovery failed, continue standard error formatting
+        }
+      }
+    }
+
     if (error.response) {
       statusCode = error.response.status;
       errorMessage = error.response.data?.message || `Server returned error (${statusCode})`;
     } else if (error.code === 'ECONNABORTED') {
       errorMessage = `Server timed out (${currentBaseUrl}). Please make sure your iPhone and PC are connected to the same Wi-Fi.`;
     } else if (error.message && error.message.includes('Network Error')) {
-      if (apiClient.defaults.baseURL !== API_CONFIG.BASE_URL) {
-        try {
-          await SecureStore.deleteItemAsync('fasal_custom_api_url');
-        } catch (e) {}
-        setApiBaseUrl(API_CONFIG.BASE_URL);
-        if (error.config && !error.config._retried) {
-          error.config._retried = true;
-          error.config.baseURL = API_CONFIG.BASE_URL;
-          return apiClient(error.config);
-        }
-      }
       errorMessage = `Cannot connect to server at ${currentBaseUrl}. Check Wi-Fi connection.`;
     }
 

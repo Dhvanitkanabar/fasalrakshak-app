@@ -37,6 +37,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "sync-tunnel": "node scripts/sync-tunnel.js",
     "check": "npx tsc --noEmit && npx expo export --output-dir dist_check"
   },
   "private": true,

@@ -16,6 +16,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 import LanguageSelector from '../../components/common/LanguageSelector';
+import ServerConfigModal from '../../components/common/ServerConfigModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -29,6 +30,7 @@ export const LoginScreen = ({ navigation }) => {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showServerModal, setShowServerModal] = useState(false);
 
   const validate = () => {
     const newErrors = {};
@@ -93,6 +95,14 @@ export const LoginScreen = ({ navigation }) => {
               <Ionicons name="arrow-back" size={24} color={COLORS.primaryText} />
             </TouchableOpacity>
             <View style={styles.topActions}>
+              <TouchableOpacity
+                style={styles.serverIconBtn}
+                onPress={() => setShowServerModal(true)}
+                activeOpacity={0.7}
+                accessibilityLabel="Server connection settings"
+              >
+                <Ionicons name="server-outline" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
               <LanguageSelector />
             </View>
           </View>
@@ -111,7 +121,19 @@ export const LoginScreen = ({ navigation }) => {
             {serverError ? (
               <View style={styles.serverErrorBanner}>
                 <Ionicons name="alert-circle" size={18} color={COLORS.error} />
-                <Text style={styles.serverErrorText}>{serverError}</Text>
+                <View style={styles.serverErrorBody}>
+                  <Text style={styles.serverErrorText}>{serverError}</Text>
+                  <TouchableOpacity
+                    style={styles.serverConfigPrompt}
+                    onPress={() => setShowServerModal(true)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="flash-outline" size={13} color={COLORS.primary} />
+                    <Text style={styles.serverConfigPromptText}>
+                      Auto-Detect or Change Server Connection →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ) : null}
 
@@ -167,6 +189,12 @@ export const LoginScreen = ({ navigation }) => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ServerConfigModal
+        visible={showServerModal}
+        onClose={() => setShowServerModal(false)}
+        onSaved={() => setServerError('')}
+      />
     </SafeAreaView>
   );
 };
@@ -194,6 +222,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  serverIconBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#DCFCE7',
   },
   header: {
     alignItems: 'center',
