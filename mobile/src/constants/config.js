@@ -1,6 +1,6 @@
 import { Platform, NativeModules } from 'react-native';
 
-const LIVE_TUNNEL_URL = 'https://hundred-russia-delayed-affiliated.trycloudflare.com';
+const LIVE_TUNNEL_URL = 'https://rug-electronics-civilization-verbal.trycloudflare.com';
 
 const getDevApiUrl = () => {
   const envUrl = process.env.EXPO_PUBLIC_API_URL;
